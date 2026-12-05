@@ -3,213 +3,247 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RRS FlexoraHub — Room Voice & Manual Control</title>
+  <title>Room Automation — RRS FlexoraHub</title>
   <style>
     :root {
-      --primary: #0340ab;
-      --primary-light: #e8f0fe;
-      --bg: #f5f8fc;
+      --blue: #0340ab;
+      --blue-dark: #022d7a;
+      --blue-soft: #eef4ff;
+      --bg: #f6f9fe;
       --card: #ffffff;
-      --text: #162238;
-      --muted: #5b6b82;
-      --success: #137333;
-      --danger: #c5221f;
-      --border: #d7e3f4;
+      --text: #142033;
+      --muted: #62728a;
+      --border: #dfe8f5;
+      --green: #12733a;
+      --red: #c62828;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 18px 14px 36px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
 
-    .container {
-      max-width: 540px;
+    .wrap {
+      max-width: 680px;
       margin: 0 auto;
     }
 
-    .header {
-      background: var(--primary);
-      color: #fff;
-      padding: 16px 18px;
-      border-radius: 14px;
+    /* Top Status Banner matching Home-IOT style */
+    .hero {
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
       margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(3, 64, 171, 0.14);
     }
 
-    .header h1 {
+    .hero h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 21px;
       font-weight: 700;
     }
 
-    .header p {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      opacity: 0.9;
+    .status-line {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      opacity: 0.95;
     }
 
-    .card {
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    /* Voice Command Panel */
+    .voice-panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-left: 5px solid var(--blue);
+      border-radius: 16px;
+      padding: 15px 16px;
       margin-bottom: 14px;
-      box-shadow: 0 3px 10px rgba(3, 64, 171, 0.06);
+      box-shadow: 0 4px 14px rgba(3, 64, 171, 0.05);
     }
 
-    .voice-top {
+    .voice-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .voice-title {
       font-weight: 700;
-      color: var(--primary);
       font-size: 15px;
+      color: var(--blue);
     }
 
-    .voice-status {
+    .voice-sub {
       font-size: 12.5px;
       color: var(--muted);
       margin-top: 3px;
     }
 
-    .btn {
+    .mic-btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 10px 15px;
       font-weight: 700;
       font-size: 13px;
+      color: #ffffff;
+      background: var(--red);
       cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
+    .mic-btn.muted {
+      background: var(--blue);
     }
 
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-all-on {
-      background: var(--success);
-      color: #fff;
-      flex: 1;
-      padding: 12px;
-    }
-
-    .btn-shutdown {
-      background: var(--danger);
-      color: #fff;
-      flex: 1;
-      padding: 12px;
-    }
-
-    .transcript-box {
+    .heard-box {
       margin-top: 10px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: var(--primary-light);
-      color: var(--primary);
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
       font-size: 13px;
       font-weight: 500;
     }
 
-    .master-row {
-      display: flex;
-      gap: 10px;
+    /* Master Bulk Buttons */
+    .bulk-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
-    .section-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0 0 10px;
-    }
-
-    .device-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .device-tile {
-      border: 1px solid var(--border);
+    .bulk-btn {
+      border: none;
       border-radius: 12px;
-      padding: 12px;
-      background: #fafcff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .device-name {
+      padding: 12px 14px;
       font-weight: 700;
-      font-size: 14px;
-    }
-
-    .device-state {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .device-state.on {
-      color: var(--success);
-    }
-
-    .toggle-btn {
-      width: 100%;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
-      font-weight: 700;
+      font-size: 13.5px;
+      color: #ffffff;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
     }
 
-    .toggle-btn.active {
-      background: var(--primary);
-      color: #fff;
+    .bulk-on {
+      background: var(--green);
     }
 
-    .fan-buttons {
+    .bulk-off {
+      background: var(--red);
+    }
+
+    /* Device Switch Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(3, 64, 171, 0.04);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 12px;
+    }
+
+    .switch-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #e8eef7;
+      color: #334155;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .switch-btn.is-on {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Ceiling Fan Card */
+    .fan-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(3, 64, 171, 0.04);
+    }
+
+    .fan-steps {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-top: 8px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .fan-btn {
-      padding: 10px 4px;
-      border-radius: 8px;
-      border: 1px solid var(--primary);
-      background: #fff;
-      color: var(--primary);
+    .step-btn {
+      border: 1px solid #d5e0f0;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 6px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
     }
 
-    .fan-btn.active {
-      background: var(--primary);
-      color: #fff;
+    .step-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
     }
 
-    .hints {
+    .cmd-note {
+      margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
       line-height: 1.5;
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .bulk-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 
@@ -218,76 +252,77 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>Room 1 Smart Controller</h1>
-      <p>Voice + Manual Controls synced with Firebase (/room1)</p>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="hero">
+      <h1>Room Automation</h1>
+      <div class="status-line">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Online • Synced</span>
+      </div>
     </div>
 
-    <!-- Default-ON Voice Control -->
-    <div class="card">
-      <div class="voice-top">
+    <!-- Voice Command Panel (Default ON) -->
+    <div class="voice-panel">
+      <div class="voice-head">
         <div>
-          <div class="voice-title">🎙️ Voice Mic (Default ON)</div>
-          <div id="voice-status" class="voice-status">Initializing microphone...</div>
+          <div class="voice-title">🎙️ Voice Command Panel (Default ON)</div>
+          <div class="voice-sub" id="voiceStatus">Starting microphone listener...</div>
         </div>
-        <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
+        <button id="micBtn" class="mic-btn" type="button" onclick="toggleMic()">Mute Mic</button>
       </div>
-      <div id="voice-transcript" class="transcript-box">
-        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels shutdown")
-      </div>
-    </div>
-
-    <!-- Quick Master Actions -->
-    <div class="master-row">
-      <button class="btn btn-all-on" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
-      <button class="btn btn-shutdown" onclick="fullChannelsShutdown()">🛑 Full Channels Shutdown</button>
-    </div>
-
-    <!-- Manual Switches -->
-    <div class="card">
-      <div class="section-title">Manual Switches</div>
-      <div class="device-grid">
-        <div class="device-tile">
-          <div class="device-name">Light 1 (22W)</div>
-          <div id="state-light1" class="device-state">OFF</div>
-          <button id="btn-light1" class="toggle-btn" onclick="toggleChannel('light1')">Toggle</button>
-        </div>
-
-        <div class="device-tile">
-          <div class="device-name">Light 2 (22W)</div>
-          <div id="state-light2" class="device-state">OFF</div>
-          <button id="btn-light2" class="toggle-btn" onclick="toggleChannel('light2')">Toggle</button>
-        </div>
-
-        <div class="device-tile">
-          <div class="device-name">Light 3 (9W Warm)</div>
-          <div id="state-light3" class="device-state">OFF</div>
-          <button id="btn-light3" class="toggle-btn" onclick="toggleChannel('light3')">Toggle</button>
-        </div>
-
-        <div class="device-tile">
-          <div class="device-name">Power Socket</div>
-          <div id="state-socket" class="device-state">OFF</div>
-          <button id="btn-socket" class="toggle-btn" onclick="toggleChannel('socket')">Toggle</button>
-        </div>
+      <div class="heard-box" id="voiceHeard">
+        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels turn off")
       </div>
     </div>
 
-    <!-- Manual Fan Speed -->
-    <div class="card">
-      <div class="section-title">Fan Speed: <span id="fan-label">0 (OFF)</span></div>
-      <div class="fan-buttons">
-        <button id="fan-0" class="fan-btn" onclick="setFanSpeed(0)">OFF</button>
-        <button id="fan-1" class="fan-btn" onclick="setFanSpeed(1)">S1</button>
-        <button id="fan-2" class="fan-btn" onclick="setFanSpeed(2)">S2</button>
-        <button id="fan-3" class="fan-btn" onclick="setFanSpeed(3)">S3</button>
-        <button id="fan-4" class="fan-btn" onclick="setFanSpeed(4)">FULL</button>
+    <!-- Quick Full-Channel Buttons -->
+    <div class="bulk-row">
+      <button class="bulk-btn bulk-on" type="button" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
+      <button class="bulk-btn bulk-off" type="button" onclick="fullChannelsTurnOff()">🛑 Full Channels Turn OFF</button>
+    </div>
+
+    <!-- Manual Channel Controls -->
+    <div class="grid">
+      <div class="card">
+        <h2 class="card-title">LED Light 1</h2>
+        <div class="card-sub">22W Ceiling Light</div>
+        <button id="btn-light1" class="switch-btn" type="button" onclick="toggleDevice('light1')">OFF</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">LED Light 2</h2>
+        <div class="card-sub">22W Ceiling Light</div>
+        <button id="btn-light2" class="switch-btn" type="button" onclick="toggleDevice('light2')">OFF</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Night / Warm LED</h2>
+        <div class="card-sub">9W LED Light</div>
+        <button id="btn-light3" class="switch-btn" type="button" onclick="toggleDevice('light3')">OFF</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Power Socket</h2>
+        <div class="card-sub">Auxiliary Outlet</div>
+        <button id="btn-socket" class="switch-btn" type="button" onclick="toggleDevice('socket')">OFF</button>
       </div>
     </div>
 
-    <div class="card hints">
-      <strong>Voice Commands:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels shutdown".
+    <!-- Ceiling Fan Speed Control -->
+    <div class="fan-card">
+      <h2 class="card-title">Crompton Ceiling Fan</h2>
+      <div class="card-sub" id="fanSubText">OFF</div>
+      <div class="fan-steps">
+        <button id="fan-0" class="step-btn active" type="button" onclick="setFan(0)">OFF</button>
+        <button id="fan-1" class="step-btn" type="button" onclick="setFan(1)">1</button>
+        <button id="fan-2" class="step-btn" type="button" onclick="setFan(2)">2</button>
+        <button id="fan-3" class="step-btn" type="button" onclick="setFan(3)">3</button>
+        <button id="fan-4" class="step-btn" type="button" onclick="setFan(4)">4</button>
+      </div>
+      <div class="cmd-note">
+        <strong>Voice & Manual Sync:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Full channels on", "Full channels turn off".
+      </div>
     </div>
   </div>
 
@@ -298,7 +333,7 @@
 
     const roomRef = firebase.database().ref('/room1');
 
-    const roomState = {
+    const state = {
       light1: 0,
       light2: 0,
       light3: 0,
@@ -306,45 +341,40 @@
       fanSpeed: 0
     };
 
-    function renderUI() {
+    function renderDashboard() {
       ['light1', 'light2', 'light3', 'socket'].forEach((key) => {
-        const isOn = Number(roomState[key]) === 1;
-        const stateEl = document.getElementById('state-' + key);
-        const btnEl = document.getElementById('btn-' + key);
-        stateEl.innerText = isOn ? 'ON' : 'OFF';
-        stateEl.classList.toggle('on', isOn);
-        btnEl.classList.toggle('active', isOn);
-        btnEl.innerText = isOn ? 'Turn OFF' : 'Turn ON';
+        const isOn = Number(state[key]) === 1;
+        const btn = document.getElementById('btn-' + key);
+        btn.textContent = isOn ? 'ON' : 'OFF';
+        btn.classList.toggle('is-on', isOn);
       });
 
-      const spd = Number(roomState.fanSpeed) || 0;
-      const fanNames = ['0 (OFF)', '1 (2.2µF)', '2 (3.3µF)', '3 (2.2+3.3µF)', '4 (Direct Full)'];
-      document.getElementById('fan-label').innerText = fanNames[spd] || (spd + '');
+      const spd = Number(state.fanSpeed) || 0;
+      const labels = ['OFF', 'Speed 1 (2.2µF)', 'Speed 2 (3.3µF)', 'Speed 3 (2.2+3.3µF)', 'Speed 4 (Full)'];
+      document.getElementById('fanSubText').textContent = labels[spd] || ('Speed ' + spd);
 
       for (let i = 0; i <= 4; i++) {
         document.getElementById('fan-' + i).classList.toggle('active', i === spd);
       }
     }
 
-    // Live sync from Firebase RTDB
-    roomRef.on('value', (snap) => {
-      const data = snap.val();
-      if (!data) return;
-      if (data.light1 !== undefined) roomState.light1 = Number(data.light1);
-      if (data.light2 !== undefined) roomState.light2 = Number(data.light2);
-      if (data.light3 !== undefined) roomState.light3 = Number(data.light3);
-      if (data.socket !== undefined) roomState.socket = Number(data.socket);
-      if (data.fanSpeed !== undefined) roomState.fanSpeed = Number(data.fanSpeed);
-      renderUI();
+    roomRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (!val) return;
+      if (val.light1 !== undefined) state.light1 = Number(val.light1);
+      if (val.light2 !== undefined) state.light2 = Number(val.light2);
+      if (val.light3 !== undefined) state.light3 = Number(val.light3);
+      if (val.socket !== undefined) state.socket = Number(val.socket);
+      if (val.fanSpeed !== undefined) state.fanSpeed = Number(val.fanSpeed);
+      renderDashboard();
     });
 
-    // Manual actions
-    function toggleChannel(key) {
-      const nextVal = Number(roomState[key]) === 1 ? 0 : 1;
+    function toggleDevice(key) {
+      const nextVal = Number(state[key]) === 1 ? 0 : 1;
       roomRef.update({ [key]: nextVal });
     }
 
-    function setFanSpeed(speed) {
+    function setFan(speed) {
       roomRef.update({ fanSpeed: Number(speed) });
     }
 
@@ -358,7 +388,7 @@
       });
     }
 
-    function fullChannelsShutdown() {
+    function fullChannelsTurnOff() {
       roomRef.update({
         light1: 0,
         light2: 0,
@@ -368,82 +398,101 @@
       });
     }
 
-    // Voice recognition (Default ON)
+    // Always-ON Voice Command Engine (Default ON)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let micWantedOn = true;
-    let isRunning = false;
+    let micRunning = false;
 
     function setVoiceStatus(msg) {
-      document.getElementById('voice-status').innerText = msg;
+      document.getElementById('voiceStatus').textContent = msg;
     }
 
-    function syncMicButton() {
-      const btn = document.getElementById('mic-toggle-btn');
+    function updateMicButton() {
+      const btn = document.getElementById('micBtn');
       if (micWantedOn) {
-        btn.innerText = 'Mute Mic';
-        btn.className = 'btn btn-danger';
+        btn.textContent = 'Mute Mic';
+        btn.classList.remove('muted');
       } else {
-        btn.innerText = 'Enable Mic';
-        btn.className = 'btn btn-primary';
+        btn.textContent = 'Enable Mic';
+        btn.classList.add('muted');
       }
     }
 
-    function executeVoiceCommand(rawText) {
+    function handleCommand(rawText) {
       const cmd = rawText.toLowerCase().trim();
-      document.getElementById('voice-transcript').innerText = '🗣️ Heard: "' + rawText + '"';
+      document.getElementById('voiceHeard').textContent = '🗣️ Heard: "' + rawText + '"';
 
+      // Full channels ON
       if (cmd.includes('full channel on') || cmd.includes('full channels on') || cmd.includes('all channels on') || cmd.includes('all on')) {
         fullChannelsOn();
         setVoiceStatus('✅ Voice: Full Channels ON');
         return;
       }
 
-      if (cmd.includes('full channel shutdown') || cmd.includes('full channels shutdown') || cmd.includes('shutdown') || cmd.includes('all off') || cmd.includes('all channels off')) {
-        fullChannelsShutdown();
-        setVoiceStatus('✅ Voice: Full Channels Shutdown');
+      // Full channels TURN OFF (and shutdown)
+      if (
+        cmd.includes('full channel turn off') ||
+        cmd.includes('full channels turn off') ||
+        cmd.includes('full channel shutdown') ||
+        cmd.includes('full channels shutdown') ||
+        cmd.includes('all channels turn off') ||
+        cmd.includes('all channels off') ||
+        cmd.includes('all off')
+      ) {
+        fullChannelsTurnOff();
+        setVoiceStatus('✅ Voice: Full Channels Turn OFF');
         return;
       }
 
-      if (cmd.includes('light 1') || cmd.includes('light one')) {
-        roomRef.update({ light1: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 1 OFF' : '✅ Voice: Light 1 ON');
+      // LED Light 1
+      if (cmd.includes('light 1') || cmd.includes('light one') || cmd.includes('led 1') || cmd.includes('led one')) {
+        const val = cmd.includes('off') ? 0 : 1;
+        roomRef.update({ light1: val });
+        setVoiceStatus(val ? '✅ Voice: LED Light 1 ON' : '✅ Voice: LED Light 1 OFF');
         return;
       }
 
-      if (cmd.includes('light 2') || cmd.includes('light two') || cmd.includes('light to')) {
-        roomRef.update({ light2: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 2 OFF' : '✅ Voice: Light 2 ON');
+      // LED Light 2
+      if (cmd.includes('light 2') || cmd.includes('light two') || cmd.includes('light to') || cmd.includes('led 2') || cmd.includes('led two')) {
+        const val = cmd.includes('off') ? 0 : 1;
+        roomRef.update({ light2: val });
+        setVoiceStatus(val ? '✅ Voice: LED Light 2 ON' : '✅ Voice: LED Light 2 OFF');
         return;
       }
 
-      if (cmd.includes('light 3') || cmd.includes('light three')) {
-        roomRef.update({ light3: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 3 OFF' : '✅ Voice: Light 3 ON');
+      // Night / Warm LED (Light 3)
+      if (cmd.includes('light 3') || cmd.includes('light three') || cmd.includes('night') || cmd.includes('warm')) {
+        const val = cmd.includes('off') ? 0 : 1;
+        roomRef.update({ light3: val });
+        setVoiceStatus(val ? '✅ Voice: Night / Warm LED ON' : '✅ Voice: Night / Warm LED OFF');
         return;
       }
 
+      // Power Socket
       if (cmd.includes('socket')) {
-        roomRef.update({ socket: cmd.includes('off') ? 0 : 1 });
-        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Socket OFF' : '✅ Voice: Socket ON');
+        const val = cmd.includes('off') ? 0 : 1;
+        roomRef.update({ socket: val });
+        setVoiceStatus(val ? '✅ Voice: Power Socket ON' : '✅ Voice: Power Socket OFF');
         return;
       }
 
+      // Crompton Ceiling Fan
       if (cmd.includes('fan')) {
         if (cmd.includes('off') || cmd.includes('stop') || cmd.includes('0') || cmd.includes('zero')) {
-          setFanSpeed(0);
+          setFan(0);
           setVoiceStatus('✅ Voice: Fan OFF');
         } else if (cmd.includes('full') || cmd.includes('high') || cmd.includes('max') || cmd.includes('4') || cmd.includes('four')) {
-          setFanSpeed(4);
+          setFan(4);
           setVoiceStatus('✅ Voice: Fan at Full Speed');
         } else if (cmd.includes('3') || cmd.includes('three')) {
-          setFanSpeed(3);
+          setFan(3);
           setVoiceStatus('✅ Voice: Fan Speed 3');
         } else if (cmd.includes('2') || cmd.includes('two') || cmd.includes('medium')) {
-          setFanSpeed(2);
+          setFan(2);
           setVoiceStatus('✅ Voice: Fan Speed 2');
         } else if (cmd.includes('1') || cmd.includes('one') || cmd.includes('low') || cmd.includes('on')) {
-          setFanSpeed(1);
+          setFan(1);
           setVoiceStatus('✅ Voice: Fan Speed 1');
         }
         return;
@@ -452,16 +501,16 @@
       setVoiceStatus('👂 Listening... ("' + rawText + '")');
     }
 
-    function safeStartMic() {
-      if (!SpeechRecognition || !micWantedOn || isRunning) return;
+    function startMicSafely() {
+      if (!SpeechRecognition || !recognition || !micWantedOn || micRunning) return;
       try {
         recognition.start();
       } catch (e) {}
     }
 
-    function initVoice() {
+    function initMic() {
       if (!SpeechRecognition) {
-        setVoiceStatus('❌ SpeechRecognition not supported in this browser (use Chrome).');
+        setVoiceStatus('❌ Speech API not supported in this browser (use Chrome).');
         return;
       }
 
@@ -471,46 +520,46 @@
       recognition.interimResults = false;
 
       recognition.onstart = () => {
-        isRunning = true;
-        setVoiceStatus('🟢 Mic Active (Default ON) — Speak a command anytime');
+        micRunning = true;
+        setVoiceStatus('🟢 Mic Active (Default ON) — Speak or use manual buttons');
       };
 
       recognition.onresult = (event) => {
         const last = event.results[event.results.length - 1];
         if (last && last[0]) {
-          executeVoiceCommand(last[0].transcript);
+          handleCommand(last[0].transcript);
         }
       };
 
       recognition.onerror = (event) => {
-        isRunning = false;
+        micRunning = false;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setVoiceStatus('⚠️ Tap anywhere or Enable Mic to allow microphone access');
+          setVoiceStatus('⚠️ Tap anywhere or press Enable Mic to allow microphone');
         }
       };
 
       recognition.onend = () => {
-        isRunning = false;
+        micRunning = false;
         if (micWantedOn) {
-          setTimeout(() => safeStartMic(), 250);
+          setTimeout(() => startMicSafely(), 250);
         } else {
           setVoiceStatus('⏸️ Mic Muted (Manual controls active)');
         }
       };
 
-      syncMicButton();
-      safeStartMic();
+      updateMicButton();
+      startMicSafely();
     }
 
     function toggleMic() {
-      if (!recognition) initVoice();
+      if (!recognition) initMic();
       if (!recognition) return;
 
       micWantedOn = !micWantedOn;
-      syncMicButton();
+      updateMicButton();
 
       if (micWantedOn) {
-        safeStartMic();
+        startMicSafely();
       } else {
         micWantedOn = false;
         try { recognition.stop(); } catch (e) {}
@@ -519,14 +568,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      renderUI();
-      initVoice();
+      renderDashboard();
+      initMic();
     });
 
-    // Fallback tap if mobile browser blocks auto-start before first touch
     document.addEventListener('pointerdown', () => {
-      if (micWantedOn && !isRunning && recognition) {
-        safeStartMic();
+      if (micWantedOn && !micRunning && recognition) {
+        startMicSafely();
       }
     }, { passive: true });
   </script>

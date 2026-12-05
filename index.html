@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RRS FlexoraHub — Room Voice & Manual Control</title>
+  <style>
+    :root {
+      --primary: #0340ab;
+      --primary-light: #e8f0fe;
+      --bg: #f5f8fc;
+      --card: #ffffff;
+      --text: #162238;
+      --muted: #5b6b82;
+      --success: #137333;
+      --danger: #c5221f;
+      --border: #d7e3f4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(3, 64, 171, 0.06);
+    }
+
+    .voice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voice-title {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .voice-status {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-all-on {
+      background: var(--success);
+      color: #fff;
+      flex: 1;
+      padding: 12px;
+    }
+
+    .btn-shutdown {
+      background: var(--danger);
+      color: #fff;
+      flex: 1;
+      padding: 12px;
+    }
+
+    .transcript-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .master-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 10px;
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .device-tile {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafcff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .device-state {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .device-state.on {
+      color: var(--success);
+    }
+
+    .toggle-btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .fan-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .fan-btn {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .fan-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .hints {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Room 1 Smart Controller</h1>
+      <p>Voice + Manual Controls synced with Firebase (/room1)</p>
+    </div>
+
+    <!-- Default-ON Voice Control -->
+    <div class="card">
+      <div class="voice-top">
+        <div>
+          <div class="voice-title">🎙️ Voice Mic (Default ON)</div>
+          <div id="voice-status" class="voice-status">Initializing microphone...</div>
+        </div>
+        <button id="mic-toggle-btn" class="btn btn-primary" onclick="toggleMic()">Mic ON</button>
+      </div>
+      <div id="voice-transcript" class="transcript-box">
+        Heard: — (Say "Light 1 on", "Fan at full speed", "Full channels on", "Full channels shutdown")
+      </div>
+    </div>
+
+    <!-- Quick Master Actions -->
+    <div class="master-row">
+      <button class="btn btn-all-on" onclick="fullChannelsOn()">⚡ Full Channels ON</button>
+      <button class="btn btn-shutdown" onclick="fullChannelsShutdown()">🛑 Full Channels Shutdown</button>
+    </div>
+
+    <!-- Manual Switches -->
+    <div class="card">
+      <div class="section-title">Manual Switches</div>
+      <div class="device-grid">
+        <div class="device-tile">
+          <div class="device-name">Light 1 (22W)</div>
+          <div id="state-light1" class="device-state">OFF</div>
+          <button id="btn-light1" class="toggle-btn" onclick="toggleChannel('light1')">Toggle</button>
+        </div>
+
+        <div class="device-tile">
+          <div class="device-name">Light 2 (22W)</div>
+          <div id="state-light2" class="device-state">OFF</div>
+          <button id="btn-light2" class="toggle-btn" onclick="toggleChannel('light2')">Toggle</button>
+        </div>
+
+        <div class="device-tile">
+          <div class="device-name">Light 3 (9W Warm)</div>
+          <div id="state-light3" class="device-state">OFF</div>
+          <button id="btn-light3" class="toggle-btn" onclick="toggleChannel('light3')">Toggle</button>
+        </div>
+
+        <div class="device-tile">
+          <div class="device-name">Power Socket</div>
+          <div id="state-socket" class="device-state">OFF</div>
+          <button id="btn-socket" class="toggle-btn" onclick="toggleChannel('socket')">Toggle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Fan Speed -->
+    <div class="card">
+      <div class="section-title">Fan Speed: <span id="fan-label">0 (OFF)</span></div>
+      <div class="fan-buttons">
+        <button id="fan-0" class="fan-btn" onclick="setFanSpeed(0)">OFF</button>
+        <button id="fan-1" class="fan-btn" onclick="setFanSpeed(1)">S1</button>
+        <button id="fan-2" class="fan-btn" onclick="setFanSpeed(2)">S2</button>
+        <button id="fan-3" class="fan-btn" onclick="setFanSpeed(3)">S3</button>
+        <button id="fan-4" class="fan-btn" onclick="setFanSpeed(4)">FULL</button>
+      </div>
+    </div>
+
+    <div class="card hints">
+      <strong>Voice Commands:</strong> "Light 1 on/off", "Light 2 on/off", "Light 3 on/off", "Socket on/off", "Fan speed 1..4", "Fan at full speed", "Fan off", "Full channels on", "Full channels shutdown".
+    </div>
+  </div>
+
+  <script>
+    firebase.initializeApp({
+      databaseURL: "https://flexorahome-rrs-default-rtdb.firebaseio.com"
+    });
+
+    const roomRef = firebase.database().ref('/room1');
+
+    const roomState = {
+      light1: 0,
+      light2: 0,
+      light3: 0,
+      socket: 0,
+      fanSpeed: 0
+    };
+
+    function renderUI() {
+      ['light1', 'light2', 'light3', 'socket'].forEach((key) => {
+        const isOn = Number(roomState[key]) === 1;
+        const stateEl = document.getElementById('state-' + key);
+        const btnEl = document.getElementById('btn-' + key);
+        stateEl.innerText = isOn ? 'ON' : 'OFF';
+        stateEl.classList.toggle('on', isOn);
+        btnEl.classList.toggle('active', isOn);
+        btnEl.innerText = isOn ? 'Turn OFF' : 'Turn ON';
+      });
+
+      const spd = Number(roomState.fanSpeed) || 0;
+      const fanNames = ['0 (OFF)', '1 (2.2µF)', '2 (3.3µF)', '3 (2.2+3.3µF)', '4 (Direct Full)'];
+      document.getElementById('fan-label').innerText = fanNames[spd] || (spd + '');
+
+      for (let i = 0; i <= 4; i++) {
+        document.getElementById('fan-' + i).classList.toggle('active', i === spd);
+      }
+    }
+
+    // Live sync from Firebase RTDB
+    roomRef.on('value', (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      if (data.light1 !== undefined) roomState.light1 = Number(data.light1);
+      if (data.light2 !== undefined) roomState.light2 = Number(data.light2);
+      if (data.light3 !== undefined) roomState.light3 = Number(data.light3);
+      if (data.socket !== undefined) roomState.socket = Number(data.socket);
+      if (data.fanSpeed !== undefined) roomState.fanSpeed = Number(data.fanSpeed);
+      renderUI();
+    });
+
+    // Manual actions
+    function toggleChannel(key) {
+      const nextVal = Number(roomState[key]) === 1 ? 0 : 1;
+      roomRef.update({ [key]: nextVal });
+    }
+
+    function setFanSpeed(speed) {
+      roomRef.update({ fanSpeed: Number(speed) });
+    }
+
+    function fullChannelsOn() {
+      roomRef.update({
+        light1: 1,
+        light2: 1,
+        light3: 1,
+        socket: 1,
+        fanSpeed: 4
+      });
+    }
+
+    function fullChannelsShutdown() {
+      roomRef.update({
+        light1: 0,
+        light2: 0,
+        light3: 0,
+        socket: 0,
+        fanSpeed: 0
+      });
+    }
+
+    // Voice recognition (Default ON)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let micWantedOn = true;
+    let isRunning = false;
+
+    function setVoiceStatus(msg) {
+      document.getElementById('voice-status').innerText = msg;
+    }
+
+    function syncMicButton() {
+      const btn = document.getElementById('mic-toggle-btn');
+      if (micWantedOn) {
+        btn.innerText = 'Mute Mic';
+        btn.className = 'btn btn-danger';
+      } else {
+        btn.innerText = 'Enable Mic';
+        btn.className = 'btn btn-primary';
+      }
+    }
+
+    function executeVoiceCommand(rawText) {
+      const cmd = rawText.toLowerCase().trim();
+      document.getElementById('voice-transcript').innerText = '🗣️ Heard: "' + rawText + '"';
+
+      if (cmd.includes('full channel on') || cmd.includes('full channels on') || cmd.includes('all channels on') || cmd.includes('all on')) {
+        fullChannelsOn();
+        setVoiceStatus('✅ Voice: Full Channels ON');
+        return;
+      }
+
+      if (cmd.includes('full channel shutdown') || cmd.includes('full channels shutdown') || cmd.includes('shutdown') || cmd.includes('all off') || cmd.includes('all channels off')) {
+        fullChannelsShutdown();
+        setVoiceStatus('✅ Voice: Full Channels Shutdown');
+        return;
+      }
+
+      if (cmd.includes('light 1') || cmd.includes('light one')) {
+        roomRef.update({ light1: cmd.includes('off') ? 0 : 1 });
+        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 1 OFF' : '✅ Voice: Light 1 ON');
+        return;
+      }
+
+      if (cmd.includes('light 2') || cmd.includes('light two') || cmd.includes('light to')) {
+        roomRef.update({ light2: cmd.includes('off') ? 0 : 1 });
+        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 2 OFF' : '✅ Voice: Light 2 ON');
+        return;
+      }
+
+      if (cmd.includes('light 3') || cmd.includes('light three')) {
+        roomRef.update({ light3: cmd.includes('off') ? 0 : 1 });
+        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Light 3 OFF' : '✅ Voice: Light 3 ON');
+        return;
+      }
+
+      if (cmd.includes('socket')) {
+        roomRef.update({ socket: cmd.includes('off') ? 0 : 1 });
+        setVoiceStatus(cmd.includes('off') ? '✅ Voice: Socket OFF' : '✅ Voice: Socket ON');
+        return;
+      }
+
+      if (cmd.includes('fan')) {
+        if (cmd.includes('off') || cmd.includes('stop') || cmd.includes('0') || cmd.includes('zero')) {
+          setFanSpeed(0);
+          setVoiceStatus('✅ Voice: Fan OFF');
+        } else if (cmd.includes('full') || cmd.includes('high') || cmd.includes('max') || cmd.includes('4') || cmd.includes('four')) {
+          setFanSpeed(4);
+          setVoiceStatus('✅ Voice: Fan at Full Speed');
+        } else if (cmd.includes('3') || cmd.includes('three')) {
+          setFanSpeed(3);
+          setVoiceStatus('✅ Voice: Fan Speed 3');
+        } else if (cmd.includes('2') || cmd.includes('two') || cmd.includes('medium')) {
+          setFanSpeed(2);
+          setVoiceStatus('✅ Voice: Fan Speed 2');
+        } else if (cmd.includes('1') || cmd.includes('one') || cmd.includes('low') || cmd.includes('on')) {
+          setFanSpeed(1);
+          setVoiceStatus('✅ Voice: Fan Speed 1');
+        }
+        return;
+      }
+
+      setVoiceStatus('👂 Listening... ("' + rawText + '")');
+    }
+
+    function safeStartMic() {
+      if (!SpeechRecognition || !micWantedOn || isRunning) return;
+      try {
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function initVoice() {
+      if (!SpeechRecognition) {
+        setVoiceStatus('❌ SpeechRecognition not supported in this browser (use Chrome).');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRunning = true;
+        setVoiceStatus('🟢 Mic Active (Default ON) — Speak a command anytime');
+      };
+
+      recognition.onresult = (event) => {
+        const last = event.results[event.results.length - 1];
+        if (last && last[0]) {
+          executeVoiceCommand(last[0].transcript);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        isRunning = false;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setVoiceStatus('⚠️ Tap anywhere or Enable Mic to allow microphone access');
+        }
+      };
+
+      recognition.onend = () => {
+        isRunning = false;
+        if (micWantedOn) {
+          setTimeout(() => safeStartMic(), 250);
+        } else {
+          setVoiceStatus('⏸️ Mic Muted (Manual controls active)');
+        }
+      };
+
+      syncMicButton();
+      safeStartMic();
+    }
+
+    function toggleMic() {
+      if (!recognition) initVoice();
+      if (!recognition) return;
+
+      micWantedOn = !micWantedOn;
+      syncMicButton();
+
+      if (micWantedOn) {
+        safeStartMic();
+      } else {
+        micWantedOn = false;
+        try { recognition.stop(); } catch (e) {}
+        setVoiceStatus('⏸️ Mic Muted (Manual controls active)');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderUI();
+      initVoice();
+    });
+
+    // Fallback tap if mobile browser blocks auto-start before first touch
+    document.addEventListener('pointerdown', () => {
+      if (micWantedOn && !isRunning && recognition) {
+        safeStartMic();
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
